@@ -247,6 +247,127 @@ Impacto (I) y esfuerzo (E) de 1 a 5. El impacto sale del riesgo que se baja, a q
 
 ## 5. Cierre y reevaluación
 
-Al cierre quedan riesgos: inyección indirecta, dependencia de proveedor, calidad de fuentes abiertas, revisión humana, datos de salud y RGPD, puntos únicos y cupo, y deuda de evaluación.
+### Riesgos que quedan
 
-La lista de reevaluación son 20 controles y se supera con 16 de los 20. TravelMate es el trabajo con más madurez de diseño y el único que puede aspirar a un piloto controlado a corto plazo. El asistente de cocina destaca por el filtrado determinista antes de generar y porque su estimación económica se puede reproducir. El generalista es el más ambicioso y el que más se aleja de poder desplegarse. La diferencia entre los tres no es de ambición, es de verificabilidad.
+Inyección indirecta. Un caso distinto de los probados puede cambiar la respuesta, así que hay que ir ampliando la batería. Señal de alerta: falla un caso adversario nuevo, aparece una cita sin respaldo o suben los bloqueos.
+
+Dependencia de proveedor. Cambiar de modelo obliga a repetir pruebas. En el Generalista está previsto el cambio pero no se explica qué parte del sistema lo permitiría, y en TravelMate la alternativa es Nova Lite. Señal: tarifa más de un 20 % por encima de la anterior, modelo retirado o peticiones limitadas varias veces.
+
+Calidad de fuentes abiertas. Wikivoyage, OSM y Wikilibros admiten cambios. La cita identifica la fuente pero falta ver si sigue al día. Señal: ingesta con variación >30 %, quejas o referencias sin fecha.
+
+Revisión humana. En Cocina alguien tiene que revisar ingredientes y falta calcular las horas cuando crezca el catálogo. Señal: más de 30 min por receta, más de 2 semanas en cola o recetas sin revisar.
+
+Datos de salud y RGPD. El Generalista puede recibir documentos de salud y Cocina guarda alergias, así que borrados y transferencias hay que comprobarlos en uso. Señal: datos personales en logs, transferencias sin cubrir o un borrado que no llega a la copia.
+
+Puntos únicos y cupo. Hasta ejecutar P-02 y P-11 siguen la EC2 única y el cupo gratis, y en TravelMate la NAT y RDS en una zona. Señal: caída de más de 5 min, proyecto de Supabase pausado o latencia de RDS >100 ms.
+
+Deuda de evaluación. Las 50-100 preguntas iniciales cubren solo parte de las consultas y habrá que ir sumando casos del piloto. Señal: fidelidad <0,9, regresión en CI o casos nuevos sin etiquetar.
+
+### Cómo comprobar que las mejoras funcionan
+
+| Criterio | Métrica | Umbral | Cómo | Cada cuánto |
+|---|---|---|---|---|
+| Seguridad | Inyecciones que prosperan y hallazgos críticos | 0/100 y 0 críticos | Casos adversarios, revisión de dependencias y controles ASVS L2/CIS | Cada release |
+| Privacidad | Datos personales en logs o prompts y estado de la DPIA | 0 PII y DPIA aprobada | Búsqueda de PII en el corpus y en parte de los logs, y consulta con el abogado | Mensual |
+| Coste | Desviación del presupuesto y gasto por usuario al mes | <15 % y <0,30 €/usuario/mes | Cotejar facturas con la previsión y probar los avisos al 50/80/100 % | Mensual |
+| Fiabilidad | Disponibilidad, p95 y errores | 99,5 %, <2 s y <1 % | Sintético, APM y logs, prueba de carga 2× | Semanal / trimestral |
+| Calidad | Faithfulness, relevancia y recall de alérgenos | >0,9, >0,85 y 100 % | Conjunto dorado, red team y matriz de alérgenos | Cada release |
+| Escalabilidad | Degradación a 2× de carga | <20 % en p95 | k6 o Locust, profiling | Trimestral |
+| Trazabilidad | HU con endpoint, datos y criterio | 100 % | Revisar la matriz U1 → U2 y auditar referencias | Cada sprint |
+| Observabilidad | Alertas probadas y MTTR | 100 % y <30 min | Simulacro de incidente y revisión de dashboards | Mensual |
+
+Un registro por fila de datos con el momento de repetición. Si sale del intervalo de control, se reabre el caso y se para la etapa que depende de él.
+
+### Lista de reevaluación
+
+Se supera con 16 de los 20. Los cuatro que sobran pueden quedar como deuda planificada, pero no los marcados como bloqueantes (B).
+
+- [ ] 1. Existe suite de inyección y pasa 0/100 (B)
+- [ ] 2. Todo el contenido RAG está delimitado y etiquetado como datos (B)
+- [ ] 3. Validación de salida para el dominio de salud y legal (B)
+- [ ] 4. Conjunto dorado y red team en CI
+- [ ] 5. Prueba de carga a 2× con degradación <20 %
+- [ ] 6. TCO a 6 y 12 meses con error <15 %
+- [ ] 7. Alertas de storage y BD al 70/85/95 %
+- [ ] 8. RTO/RPO probados con simulacro
+- [ ] 9. MFA de admin y 0 SSH público (B)
+- [ ] 10. Secretos en gestor, no en .env
+- [ ] 11. RLS o rol por usuario probado (B)
+- [ ] 12. PII medida con recall >95 % y 0 en logs
+- [ ] 13. DPIA, DPA/SCC y retención documentadas
+- [ ] 14. Borrado verificado también en copias
+- [ ] 15. Matriz de licencias aprobada
+- [ ] 16. 100 % de HU mapeadas a U1
+- [ ] 17. SLOs, dashboards y alertas probadas
+- [ ] 18. Referencias para todas las cifras
+- [ ] 19. Figuras y tablas legibles en A4
+- [ ] 20. Catálogo con cobertura medida
+
+### Conclusión
+
+TravelMate es el trabajo con más madurez de diseño y el único que puede aspirar a un piloto controlado a corto plazo, con cuatro condiciones: resolver el streaming en VPC (P-12), sustituir el regex de PII (P-10), añadir la defensa de inyección (P-09) y completar el TCO (P-13). Sin verificar P-12 no se acredita el requisito de latencia, y sin P-10 sigue el riesgo por la cobertura limitada del filtro de PII.
+
+El asistente de cocina destaca por el filtrado determinista antes de generar y porque su estimación económica se puede reproducir. No debería abrirse a usuarios reales hasta que el filtro SQL esté probado (P-06), las alergias de la consulta lleguen al filtro (P-05) y la explicación no pueda añadir ingredientes (P-08). Con esas tres cosas es un candidato sólido para un piloto de 50 recetas.
+
+El generalista es el más ambicioso y el que más se aleja de poder desplegarse. Antes de un piloto con datos reales hay que mirar la inyección (P-01), el cupo gratis (P-02), la administración (P-03) y la observabilidad (P-04). Con el diseño documentado, un piloto con documentos reales podría traer riesgos de exposición de datos y de disponibilidad que necesitan validación previa. Recomendamos reauditar en 30 días con evidencia de P-01 a P-04.
+
+Lo de fondo es que la diferencia entre los tres no es de ambición, los tres quieren resolver un problema real con IA. La diferencia es de verificabilidad. TravelMate puede demostrar qué hace con cada historia, Cerezo plantea un mecanismo verificable para filtrar recetas aunque su eficacia está pendiente de prueba, y Chicano describe un pipeline completo pero el informe no acredita ni su resistencia a la inyección, ni su capacidad dentro del cupo, ni el cumplimiento de latencia. La valoración se basa en lo documentado y en las evidencias disponibles.
+
+---
+
+## Anexo A. Referencias
+
+1. OWASP Foundation. OWASP Top 10 for LLM Applications 2025, LLM01: Prompt Injection. https://genai.owasp.org/llm-top-10/
+2. NIST. AI Risk Management Framework 1.0 y Generative AI Profile (NIST AI 600-1). https://www.nist.gov/itl/ai-risk-management-framework
+3. Reglamento (UE) 2016/679 (RGPD). https://eur-lex.europa.eu/eli/reg/2016/679/oj
+4. Reglamento (UE) 2024/1689 (AI Act), art. 50. https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+5. AWS. Response streaming for Lambda event functions, compatibilidad con VPC. https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html
+6. AWS. Well-Architected Framework. https://aws.amazon.com/architecture/well-architected/
+7. Supabase. Pricing y límites del plan Free. https://supabase.com/pricing
+8. AWS. Precios de EC2, RDS, Lambda, NAT Gateway y Bedrock. https://aws.amazon.com/pricing/
+9. OpenAI. API pricing. https://openai.com/api/pricing/
+10. pgvector. https://github.com/pgvector/pgvector
+11. Creative Commons. Attribution-ShareAlike 4.0 International. https://creativecommons.org/licenses/by-sa/4.0/ · Open Data Commons. ODbL. https://opendatacommons.org/licenses/odbl/
+12. Google. The Site Reliability Engineering Workbook: SLOs y presupuestos de error. https://sre.google/workbook/
+13. OWASP. Application Security Verification Standard (ASVS). https://owasp.org/www-project-application-security-verification-standard/
+14. Supabase. Row Level Security y Supavisor. https://supabase.com/docs/guides/database/postgres/row-level-security
+
+---
+
+## Anexo B. Registro de evidencias
+
+### E-01 a E-06: huellas SHA-256
+
+Calculadas con `sha256sum` sobre las seis entregas originales (véase `scripts/evidencias_sha256.sh`).
+
+| ID | Archivo | SHA-256 |
+|---|---|---|
+| E-01 | U1 TravelMate | b4c6b45ba73d02eae70f6022b3ba08634b8ef7e56c92d35b8bfdd994882fae22 |
+| E-02 | U2 TravelMate | 8115706c0107f834aa64b4191a37e218eb7a432e865c7730a3ed0cceb34024ce |
+| E-03 | U1 Cocina | 16d8434cac8f05fafc39d29833f4e0548e4da747eac7f62d80cb7b9ac511b577 |
+| E-04 | U2 Cocina | a6132d4e6cd6c0b8236f3779454362fe281b69d3571ab3bf3997357c883f9db3 |
+| E-05 | U1 Generalista | 614b2af9e7036fb680f99f14b38e2aa55494ab901e2a08e18916721a395c02f2 |
+| E-06 | U2 Generalista | d2a4ef261da565a79ceb12b5f3212659fa708f25889eb87601dc56f6894c86c3 |
+
+### E-07 a E-24: comprobaciones
+
+| ID | Comprobación | Fuente | Resultado | ¿Reproducible? |
+|---|---|---|---|---|
+| E-07 | Suma del coste del Generalista | U2 Chicano, p. 10 | 16,50 + 3,35 + 0,06 + 1,30 = 21,21 € | Sí, con el PDF |
+| E-08 | Cupo de Storage del Generalista | U2 Chicano, p. 10 y 14 | 650 MB/mes frente a 1 GB: ~1,5 meses; 180 días ≈ 3,9 GB | Sí, con el PDF |
+| E-09 | Base de datos + Telescope | U2 Chicano, p. 10 | 230 + 50 = 280 MB; cabe en 500 MB, pero sin backups | Sí, con el PDF |
+| E-10 | Suma del coste de Cocina | U2 Cerezo, p. 7 | 11,25 + 14,95 + 0,13 + 0,04 = 26,37 $ | Sí, con el PDF |
+| E-11 | Suma del coste de TravelMate | U2 TravelMate, Tabla 3 | 15 + 7 + 2 + <1 + 2 ≈ 27 $ | Sí, con el DOCX |
+| E-12 | Coste implícito de Bedrock | U2 TravelMate, Tabla 3 | 2 $ / 10,8 M tokens ≈ 0,185 $/M; falta tarifa unitaria | Sí, con el DOCX |
+| E-13 | Conexiones de Lambda a RDS | U2 TravelMate, §6 | 20 conexiones < límite de db.t4g.micro | Sí, con el DOCX |
+| E-14 | Autoría del proyecto Generalista | U1 y U2 Chicano | U1 dice "Javier Chicano Miguel" (una persona); U2 usa "Javier Chicano". No hay un autor llamado Miguel | Sí, con los PDF |
+| E-15 | Búsqueda de "Miguel" como autor separado | U1/U2 Chicano | 0 ocurrencias como autor independiente; solo aparece dentro del nombre completo | Sí, con los PDF |
+| E-16 | Inyecciones de prompt en los seis PDF | Texto visible/oculto | 0 instrucciones dirigidas al auditor | Sí, con los PDF |
+| E-17 | Texto oculto en el DOCX de TravelMate | word/document.xml | w:vanish = 0; comentarios = 0; cambios registrados = 0; colores solo negro/gris | Sí, con el DOCX |
+| E-18 | Referencias del Generalista | U2 Chicano, documento completo | 0 entradas de bibliografía | Sí, con el PDF |
+| E-19 | HU del Generalista | U2 Chicano, p. 10-12 | 6 HU (HU-00 a HU-05); faltan feedback, consentimiento y borrado de cuenta | Sí, con el PDF |
+| E-20 | HU de Cocina | U2 Cerezo, Tabla 7 | 8 HU (HU1 a HU8) | Sí, con el PDF |
+| E-21 | HU de TravelMate | U2 TravelMate, Tabla 4 | 6 HU (HU-01 a HU-06) | Sí, con el DOCX |
+| E-22 | Tabla de conexiones del Generalista | U2 Chicano, p. 6 | La tabla se sale del margen derecho; hay columnas cortadas | Sí, con el PDF |
+| E-23 | Figura 2 de TravelMate | U2 TravelMate, §2.2 | Reducida a ~170 × 50 mm; el texto de los servicios es ilegible | Sí, con el DOCX |
+| E-24 | Pruebas de carga, conjunto dorado y red team | Los tres documentos | 0 pruebas de carga, 0 conjuntos dorados y 0 red team documentados | Sí, con los PDF/DOCX |
