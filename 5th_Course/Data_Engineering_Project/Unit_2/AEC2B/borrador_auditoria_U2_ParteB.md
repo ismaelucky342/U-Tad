@@ -74,15 +74,105 @@ Escáner de inyección: se ha mirado texto visible y oculto (blanco, invisible, 
 
 ## 2. Hallazgos
 
-TravelMate saca un 3,9 porque su tabla de historias lleva de cada HU al diseño. Cocina saca un 3,6 y también se llega a la prueba con la Tabla 7. El Generalista saca un 2,5: hay un dibujo del camino de un archivo, pero luego hay que ir buscando uno por uno qué requisito de U1 resuelve cada paso. Comprobado a mano, TravelMate da 3,925, Cocina 3,60 y Generalista 2,50.
+### Comparativa
 
-En TravelMate se puede coger una historia, buscarla en la Tabla 4 y encontrar endpoint, datos y criterio de hecho. Los permisos están Lambda por Lambda, RDS está en subred privada, la analítica usa HMAC-SHA256, hay un paso para procesar datos personales antes de guardar y se tiene en cuenta que las fuentes se pueden cambiar. Los hallazgos van de F-T1 a F-T6, con F-T1 como crítica por dónde se genera el primer token.
+| Criterio | TravelMate | Cocina | Generalista |
+|---|---|---|---|
+| Escalabilidad (20 %) | 3,5 | 2,5 | 2,5 |
+| Costes (15 %) | 3,5 | 4,0 | 2,0 |
+| Seguridad y privacidad (25 %) | 4,0 | 4,0 | 2,5 |
+| Trazabilidad (15 %) | 4,5 | 4,0 | 2,5 |
+| Cobertura HU (15 %) | 4,5 | 4,0 | 3,0 |
+| Fiabilidad y rendimiento (10 %) | 3,5 | 3,0 | 2,5 |
+| Total ponderado | 3,9 | 3,6 | 2,5 |
 
-En Cocina lo primero que se aplica es SQL, que criba las recetas antes de que el modelo hable, y al modelo solo le llegan candidatas que tiene que explicar. Por eso el SQL se puede probar sin correr el modelo. La Tabla 7 permite preparar casos para las ocho historias y el inventario recoge consentimiento separado y retención. Los hallazgos van de F-C1 a F-C7, con F-C1 como crítica por lo que queda en la p. 8.
+TravelMate tiene la nota más alta porque su tabla de historias lleva de cada HU al diseño. En Cocina también se llega a la prueba, con la Tabla 7. En el Generalista hay un dibujo del camino de un archivo, pero luego hay que ir buscando uno por uno qué requisito de U1 resuelve cada paso.
 
-En el Generalista el camino de un archivo se puede seguir: estados de ingesta, deduplicación por SHA-256, cita con nombre de archivo y página o minuto, y borrado en cascada. El diseño incluye RLS y filtrado por user_id, URLs firmadas, TLS 1.3, AES-256 y la IP oculta. Los hallazgos van de F-G1 a F-G9, con F-G1 y F-G2 como críticas: de la subida al contexto y qué llena primero el plan.
+Comprobado a mano: TravelMate da 3,925, Cocina 3,60 y Generalista 2,50.
 
-Hay cosas que se repiten en los tres: las fuentes que llegan al modelo, la segunda factura, las pruebas que faltan, un servicio que cae, la primera alarma y los datos cuando ya no hacen falta.
+### TravelMate (Pepe Alacid y Javier Liñán), 3,9
+
+> Víctor: tío, esta parte la llevo yo, la pego tal cual del Word y no me comas la cabeza. Eso sí, mírate luego que los § y las tablas que suelto cuadran con el DOCX, que yo escribo a lo loco y seguro que alguno baila. Si ves algo raro lo cambias y ya.
+
+Se puede coger una historia, buscarla en la Tabla 4 y encontrar endpoint, datos y criterio de hecho. Los permisos están Lambda por Lambda (la API accede a dos modelos, a su stream y a sus secretos). RDS está en subred privada, la analítica usa HMAC-SHA256, hay un paso para procesar datos personales antes de guardar y se tiene en cuenta que las fuentes se pueden cambiar.
+
+F-T1, crítica. Dónde se genera el primer token. En el gráfico del §2.2 la Lambda de FastAPI está pegada a RDS dentro de la VPC y el texto habla de Function URL. Hay que contrastarlo con lo que dice AWS sobre InvokeWithResponseStream desde un endpoint de VPC. Con lo elegido hay que repetir el test para ver si se cumple el <2 s de RNF-01/HU-01. Si no se cumple, P-12 da los caminos: API Gateway o ECS Fargate.
+
+F-T2, alta. Qué se prueba en el 30 %. El Control 1 mira esquema y número de registros. Si el número no cambia, aun así pueden haber cambiado párrafos en una fuente editable como Wikivoyage. El §6 dice que el asistente trata los fragmentos como datos, pero falta ver qué responde y comprobarlo. Impacto: un cambio en una fuente externa acaba afectando al viaje.
+
+F-T3, alta. Qué se cuela. El §5.1 admite que el regex deja pasar nombres y direcciones, y Comprehend queda para más adelante. Antes de decir que basta, habría que contar cuántos ejemplos llegan a messages o al modelo con un corpus etiquetado.
+
+F-T4, media. Los 2 $. Dividiendo lo de la Tabla 3 entre 9 M de tokens de entrada y 1,8 M de salida sale una media de 0,185 $ por millón. No da para precios de entrada y salida y tampoco se sabe qué modelo es. Faltan egreso, Athena, logs, SES, dominio, copias y horas de trabajo, así que la alarma de 35 $ se apoya en una previsión parcial.
+
+F-T5, media. Los 28 $ al mes que se ahorran en el §2.2 dependen de mantener la t4g.nano como NAT. Si se apaga, no hay acceso al modelo. RDS tampoco tiene Multi-AZ, no hay RTO/RPO ni test de recuperación.
+
+F-T6, baja. El §5.3 ya lo dice: el borrado queda fuera de HU-01 a HU-06 en la Tabla 4, no se prueba, y lo mismo pasa con la exportación. La Figura 2 mide unos 170 × 50 mm y no se lee. El §6 cita CC BY-SA y ODbL y falta estudiar qué implica compartir igual.
+
+Cuentas: 15 + 7 + 2 + <1 + 2 da unos 27 $. 20 Lambdas concurrentes con 1 conexión cada una son 20 conexiones, que caben en la db.t4g.micro.
+
+### Cocina (Álvaro Cerezo), 3,6
+
+> Ismael: oye, aquí me falta volver a mirar las pp. 5 y 9 pero ya, las apunté a mano en una servilleta y no me fío ni de lo que puse, a ver si me lío y meto la pata con los números de página...
+
+Lo primero que se aplica es SQL, que criba las recetas antes de que el modelo hable, y al modelo solo le llegan candidatas que tiene que explicar. Por eso el SQL se puede probar sin correr el modelo. La Tabla 7 permite preparar casos para las ocho historias y el inventario recoge consentimiento separado y retención (Tabla 8, con la base legal).
+
+Suma: 11,25 + 14,95 + 0,13 + 0,04 = 26,37 $ (p. 7). Quedan fuera copias, dominio y tiempo del equipo.
+
+F-C1, crítica. Lo que queda en la p. 8. El autor dice que con un prototipo probará el SQL con recetas. El RNF3 apunta a los casos que no pueden pasar, así que hay que ver cuáles se han preparado, con qué perfiles y cuántos se colarían sin que nadie se enterase. Si pasa un falso negativo se recomienda una receta con un alérgeno que no está en el perfil.
+
+F-C2, alta. Sin perfil. Según la p. 8 quien no guarda la alergia la puede escribir en cada pregunta, pero el flujo de la p. 7 y el SQL de la p. 8 miran solo el perfil. Falta el paso que convierte "sin cacahuetes" en una restricción de la consulta. RF3/HU1 queda pendiente en el caso sin perfil.
+
+F-C3, alta. Qué acaba en el plato. En C6 (p. 5) el modelo solo tiene que hablar de las recetas seleccionadas, pero el cocinero puede seguir un ingrediente o sustituto que el modelo sugiera al explicar. Hay que comprobar que lo que sugiere se parece a lo que el SQL dejó pasar.
+
+F-C4, media. Cómo se separan las cuentas. El worker se queda fuera de los perfiles según los permisos de la p. 9 y la API lee recetas y escribe datos de usuario. Falta ver cómo limita cada consulta sus resultados a la cuenta del usuario, porque no hay política por fila ni roles individuales.
+
+F-C5, media. En el §2.2 y la Tabla 6 la API y el worker están en la misma t4g.micro, y RDS usa db.t4g.micro en una sola AZ. Dicen que con más carga pasarán a dos servidores o Lambda, pero no con qué carga. Tampoco hay RTO/RPO.
+
+F-C6, media. En la p. 6 Nova Lite saca 4,3 y Nova 2 Lite 4,2, y para comparar falta un control de calidad y otro de latencia. En la p. 5 hay 50 recetas y luego 100. Llevar las preguntas del piloto al catálogo serviría para ver si alcanza.
+
+F-C7, media. Las fuentes son Wikilibros (CC BY-SA 4.0) y Open Food Facts (ODbL), p. 9, con su licencia incluida. Si se adapta o se publica lo que salga de ahí hay que saber de quién es cada dato y si toca compartir con la misma licencia.
+
+Sobre las 50 o 100 recetas: no se puede saber si alcanzan sin probar las preguntas del piloto.
+
+### Generalista RAG (Javier Chicano y Miguel), 2,5
+
+> Víctor: esta me la hice de un tirón a las tantas y por eso los hallazgos me salieron más largos que los de arriba, ya lo sé. Si te sobra tiempo los recortas igualados, que tampoco pasa nada si quedan un poco chuepos.
+
+El camino de un archivo se puede seguir: estados de ingesta, deduplicación por SHA-256, cita con nombre de archivo y página o minuto, y borrado en cascada. El diseño incluye RLS y filtrado por user_id, URLs firmadas, TLS 1.3, AES-256 y la IP oculta. Los vídeos tienen un máximo de 100 MB y FFmpeg corre con nice -n 19. También hay caché semántica y límite de peticiones.
+
+F-G1, crítica. De la subida al contexto. En la p. 4 se sube un PDF, un audio o un vídeo y en la p. 7 un fragmento extraído puede acabar en el contexto de gpt-4o-mini. El filtro de esa página solo dice si un fragmento trata de salud o de derecho, y no sabemos qué pasa si un fragmento intenta pasar por una instrucción del asistente. Un archivo podría cambiar la respuesta o sacar datos de un perfil.
+
+F-G2, crítica. Qué llena primero el plan. En la p. 10 estiman 230 MB de base de datos y 650 MB de archivos al mes (300 lotes y 1.200 documentos). Con los 180 días de retención de la p. 14 salen unos 3,9 GB. El plan da 500 MB de BD y 1 GB de archivos. El aviso para cambiar de plan salta a los 400 MB de BD, así que los archivos se pueden quedar sin espacio antes de que aparezca el aviso. Faltan además las copias automáticas y no hay prueba de recuperación.
+
+F-G3, alta. Al sumar 16,50 + 3,35 + 0,06 + 1,30 sale 21,21 €, como dice el texto. La EC2 es el 78 % del gasto (730 horas y 20 GB) y no se dice la región. Para llegar a lo que se pagará de verdad hay que sumar la IP pública (unos 3,65 $ al mes) y las copias de archivos y discos, y tampoco hay nada de egreso, monitorización, correo, dominio ni del coste de cambiar de plan. El error estimado sería del 20 al 40 %.
+
+F-G4, alta. Después de un incidente. En las pp. 4 y 6 hay SSH público con contraseña, lista de IPs para el panel y secretos en un .env, y no se habla de 2FA. TrustProxies acepta tráfico de 127.0.0.1, algo que habrá que revisar si se usa proxy. La app borra la carpeta /telescope, así que para investigar un incidente haría falta una copia fuera de ahí.
+
+F-G5, alta. Telescope guarda solo el 10 % de las trazas durante 48 horas y buscar en ellas es a mano (pp. 6-7). En la p. 15 se propone mandar avisos por correo, pero no hay objetivos ni series para ver si sube el p95, si aparecen más errores, si crece la cola, si deja de entrar ingesta o si sube el coste por usuario.
+
+F-G6, alta. En la p. 7 el asistente recupera cinco fragmentos y tiene que citar de qué documento los toma. Para comprobar que lo hace bien habría que cotejar la respuesta con ese material. Faltan también datos de errores del guardrail y el valor objetivo de p95 en HU-02. Si se cambia el modelo o el prompt sin prueba, las respuestas pueden empeorar.
+
+F-G7, alta. Qué entra en cada paso. En la p. 4 los archivos acaban en parsers y en FFmpeg. Hacen falta pruebas de que no hay malware, de que el tipo se saca por los primeros bytes (magic bytes), de que cada proceso va aislado y de que un usuario o un lote no pueden consumir más espacio o tiempo de lo debido.
+
+F-G8, media. El esquema dibuja 180 días de retención para histórico y originales, pero el texto solo habla de borrado manual. Con transaction pooling falta ver si llega a RLS el id correcto en cada consulta (pp. 4-5), y un admin del sistema podría saltarse esa política. También faltan los DPA/SCC con OpenAI y una evaluación de impacto para los datos de salud.
+
+F-G9, media. Precios, límites de Supabase, versión de PHP y afirmaciones de seguridad no tienen ninguna referencia. La tabla de conexiones se sale de la p. 6 por el margen derecho y el mapa de HU acaba en U2, así que no se ve cómo se relaciona con los RF y RNF de U1.
+
+Cuentas: 650 MB al mes contra 1 GB gratis da algo más de un mes y medio, y en el segundo mes ya no caben. A 180 días son unos 3,9 GB. Los 230 MB de BD más 50 de Telescope suman 280 y caben en 500 MB, pero solo el primer mes y sin copias.
+
+### Cosas que se repiten en los tres
+
+CC-1, las fuentes que llegan al modelo. En TravelMate el prompt de sistema habla de fragmentos, en Cocina la lista sale de un SQL y en el Generalista el filtro mira el tema de la pregunta. En los tres falta ver qué responde el asistente si la fuente trae una instrucción distinta (F-G1, F-T2, F-C3, OWASP LLM01 [1]).
+
+CC-2, la segunda factura. Con las tres tablas se ve un mes. Para predecir un año hace falta saber cuánto espacio nuevo se añade, cuánto cuesta sacar datos fuera de la red, las copias y quién se encarga de todo (F-G2, F-G3, F-T4, F-C6).
+
+CC-3, las pruebas que faltan. Cocina no prueba el SQL, TravelMate no ha ejecutado sus preguntas de plan y el Generalista no decide cómo medir la calidad. Antes de un piloto interesa también ver cómo responde con carga y con casos adversarios (F-C1, F-G6, F-T4).
+
+CC-4, un servicio cae. Cocina y Generalista dependen de una sola EC2. TravelMate depende de una NAT y de un RDS en una sola zona. En ninguno se sabe cuánto tardaría en volver ni qué datos se perderían (F-G2, F-C5, F-T5).
+
+CC-5, la primera alarma. Hay que decidir qué medir y desde qué valor salta la alerta, y luego probar que llega (F-G5, F-C5, F-T5).
+
+CC-6, datos cuando ya no hacen falta. Cocina tiene base legal y plazo de retención de alergias en su inventario. En el Generalista falta ver qué pasa al vencer la retención y qué sale hacia fuera. Además hay que mirar qué datos de las fuentes abiertas se pueden redistribuir y cómo (F-C7, F-G8, F-T6).
 
 ---
 
