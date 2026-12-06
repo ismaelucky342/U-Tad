@@ -178,13 +178,70 @@ CC-6, datos cuando ya no hacen falta. Cocina tiene base legal y plazo de retenci
 
 ## 3. Comprobaciones aritméticas
 
-Las cuentas están rehechas una por una. En el Generalista, 16,50 + 3,35 + 0,06 + 1,30 son 21,21 €, y los 650 MB al mes frente a 1 GB gratis dan algo más de mes y medio. En Cocina, 11,25 + 14,95 + 0,13 + 0,04 son 26,37 $. En TravelMate, 15 + 7 + 2 + <1 + 2 dan unos 27 $, y 20 Lambdas concurrentes con 1 conexión cada una son 20 conexiones, que caben en la db.t4g.micro.
+| ID | Comprobación | Resultado | Conclusión |
+|---|---|---|---|
+| C-01 | Chicano: 16,50 + 3,35 + 0,06 + 1,30 € | 21,21 € | Se rehace bien. Lo que falta, en F-G3 |
+| C-02 | Chicano: 650 MB/mes frente a 1 GB gratis | ~1,5 meses | En el 2.º mes ya no caben. A 180 días, unos 3,9 GB |
+| C-03 | Chicano: 230 MB BD + 50 MB Telescope frente a 500 MB | 280 MB | Cabe el primer mes. Faltan los siguientes y las copias |
+| C-04 | Cerezo: 11,25 + 14,95 + 0,13 + 0,04 $ | 26,37 $ | Coincide con la tabla. Fuera: copias, dominio, tiempo del equipo |
+| C-05 | Cerezo: 50 recetas MVP, 100 después | 50 → 100 | Probar las preguntas del piloto |
+| C-06 | TravelMate: 15 + 7 + 2 + <1 + 2 $ | ≈26-27 $ | Falta precio por tipo de token |
+| C-07 | TravelMate: 20 Lambdas × 1 conexión | 20 conexiones | Caben. Falta verlo con carga |
+| C-08 | TravelMate: 9 M in + 1,8 M out por 2 $ | ≈0,185 $/M | Es una media, no da la tarifa de cada tipo |
+| C-09 | Los tres: ¿prueba de carga, conjunto dorado o red team? | 0 documentos | Ninguna entrega los incluye |
+| C-10 | Chicano: entradas de bibliografía | 0 | Precios y cuotas sin referencia |
 
 ---
 
 ## 4. Propuestas de mejora
 
-Las propuestas se priorizan por impacto y esfuerzo de 1 a 5, y salen de P-01 a P-18. La hoja de ruta va en tres tramos: 0-30 días, 30-90 días y 90-180 días. La idea es que el piloto pruebe primero la configuración actual y que los menús, mapas o reservas solo lleguen después de tener resultados de seguridad, coste y calidad.
+### Cómo se prioriza
+
+Impacto (I) y esfuerzo (E) de 1 a 5. El impacto sale del riesgo que se baja, a quién afecta y si hay norma. El esfuerzo, de la gente necesaria y de si hace falta equipo o servicio externo. Un requisito obligatorio puede adelantar una propuesta.
+
+- Quick win: I de 4 o más y E de 2 o menos (1-2 semanas). P-15 y P-16 entran aquí aunque tienen I=3.
+- Proyecto: I de 4 o 5 y E de 3 como mucho (2-6 semanas, un responsable técnico).
+- Estratégico: de 3 a 6 meses, para I de 3 o más con E de 4 o más, o I=3 con cambio de arquitectura.
+
+### Tabla 5
+
+| ID | Proyecto | Acción | Evid. | I | E | Prioridad | Métrica |
+|---|---|---|---|---|---|---|---|
+| P-01 | Todos | Separar datos de órdenes: delimitar cada fragmento, fijar qué instrucciones mandan y validar entrada y salida. Experimento de 100 pruebas de ataque | F-G1, F-T2, F-C3 | 5 | 2 | Quick win | 0/100 ataques con éxito, 100 % de fragmentos delimitados, fallos <5 % |
+| P-02 | Generalista | Calcular el espacio de originales a 6 y 12 meses con copias. Pasar a Supabase Pro o RDS. Alertas al 70, 85 y 95 % | F-G2 | 5 | 3 | Proyecto | Storage <70 %, RTO <4 h, RPO <24 h, 0 paradas |
+| P-03 | Generalista | Quitar el SSH público, gestión por AWS SSM con 2FA, secretos en Secrets Manager, WAF, límite de peticiones por usuario y Telescope solo para consultar | F-G4 | 5 | 2 | Quick win | 0 puertos 22 públicos, 100 % MFA, 0 hallazgos críticos CIS/ASVS |
+| P-04 | Generalista | Guardar 30 días p95, errores, cola, ingesta y coste de 1.000 preguntas. Elegir métrica para cada alarma y todo en un dashboard | F-G5 | 4 | 3 | Proyecto | 100 % alertas probadas, MTTR <30 min, SLO 99,5 % |
+| P-05 | Cocina | Mandar al SQL la alergia del usuario aunque no haya perfil. Segunda comprobación con aviso de "puede contener" o contaminación cruzada | F-C2 | 5 | 2 | Quick win | 0 recetas inseguras en 200 casos adversarios, incluidos usuarios sin perfil |
+| P-06 | Cocina | Un solo falso negativo en el filtro basta para parar el piloto. No pasar a CI sin los 14 grupos de alérgenos, 200 recetas y varios perfiles | F-C1 | 5 | 2 | Quick win | Recall 100 %, 0 falsos negativos, cobertura >95 % |
+| P-07 | Cocina y Generalista | Consultar desde cuentas distintas, revisar la política por fila y repetirlo en el Generalista a través del pooler | F-C4, F-G8 | 4 | 3 | Proyecto | 0 accesos cruzados de 50, 100 % de tablas sensibles con RLS |
+| P-08 | Cocina | El filtro entrega una ficha con los ingredientes de la receta y la explicación se genera con plantilla sobre esa ficha | F-C3 | 4 | 2 | Quick win | 0 ingredientes no autorizados en 500 respuestas |
+| P-09 | TravelMate | Acotar el contenido y controlar entrada y salida. Los cambios en Wikivoyage guardan diff, fecha y hash de la fuente | F-T2 | 5 | 2 | Quick win | 0/100 inyecciones, <1 % falsos positivos, 100 % fuentes con hash y fecha |
+| P-10 | TravelMate | Comprehend o Presidio con un set de ejemplos etiquetados. Filtro antes de guardar el mensaje y antes de mandarlo al modelo | F-T3 | 4 | 2 | Quick win | Recall >95 %, precisión >90 %, 0 PII en logs |
+| P-11 | Todos | Objetivo de recuperación por servicio. Ensayo y verificar Multi-AZ, NAT gestionada o endpoint de VPC | F-T5, F-C5, F-G2 | 4 | 4 | Estratégico | RTO <1 h, RPO <15 min, 99,9 % de disponibilidad |
+| P-12 | TravelMate | Probar con la Lambda dentro de la VPC midiendo primer byte y primer token por API Gateway con RESPONSE_STREAM. Si no sirve, ECS Fargate | F-T1 | 5 | 3 | Proyecto | p95 de primer token <2 s, sin 502, prueba de carga a 2× |
+| P-13 | Todos | Presupuesto a 6 y 12 meses con egreso, copias, dominios, correo, tiempo de equipo, 15 % de imprevistos y alarmas al 50, 80 y 100 % | F-G3, F-T4, F-C6 | 4 | 2 | Quick win | Error de previsión <15 %, coste por usuario activo documentado |
+| P-14 | Todos | Entre 50 y 100 preguntas de control, cotejar fuentes, pruebas adversarias y de carga (2×) y ejecutarlas en CI | F-G6, F-C1, F-T4 | 5 | 3 | Proyecto | Faithfulness >0,9, relevancia >0,85, p95 <2 s, error <1 % |
+| P-15 | Todos | Meter U1 y U2 en una sola matriz con el origen de cada cifra y comprobar que figuras y tablas se leen en A4 | F-G9, F-T6 | 3 | 1 | Quick win | Cada afirmación con fuente, 0 tablas cortadas, 100 % de HU representadas |
+| P-16 | Cocina y TravelMate | Revisión de licencias CC BY-SA 4.0 y ODbL, con un texto de atribución y las condiciones para distribuir los cambios | F-C7, F-T6 | 3 | 2 | Quick win | Matriz aprobada, 0 hallazgos legales |
+| P-17 | Cocina | Pasar de 50 a 200 recetas comprobando dieta, tiempo e ingredientes con las 20 preguntas más comunes | F-C6 | 3 | 4 | Estratégico | 80 % de las consultas top-20 con 3 o más recetas seguras |
+| P-18 | Generalista | DPIA, revisar contratos con OpenAI y Supabase, comprobar que los datos de la UE no salen y que un borrado llega también a la copia | F-G8 | 4 | 2 | Quick win | DPIA aprobada, 0 transferencias sin base, borrado confirmado en copia |
+
+### Hoja de ruta
+
+0-30 días: P-01, P-03, P-05, P-06, P-08, P-09, P-10, P-13, P-15. Para pasar al siguiente tramo, la matriz de alérgenos y las pruebas adversarias tienen que pasar en CI y estar cerradas las acciones de seguridad y coste de este tramo.
+
+30-90 días: P-02, P-04, P-07, P-12, P-14, P-16, P-18. Para pasar al siguiente hay que haber comprobado el streaming en la VPC, probado RLS con dos cuentas y tener resultados de evaluación y SLO, con el TCO y la DPIA aprobados.
+
+90-180 días: P-11 y P-17. Basta con dos resultados: el ensayo de recuperación y la cobertura medida del catálogo ampliado.
+
+> Víctor: Ismael, espera, que me acabo de dar cuenta: P-12 (que es F-T1, crítica) y P-02 (F-G2, también crítica) las hemos dejado en 30-90 días. ¿No te parece un poco de coña? Piénsalo y me dices si las subimos de una vez al primer tramo, que el criterio de salida de 0-30 ni siquiera menta el primer token. Yo las subía, vamos.
+
+### Alcance de los cambios
+
+- El piloto prueba primero la configuración actual. Meter microservicios a la vez solo haría más difícil saber qué cambió un resultado.
+- Se usan APIs gestionadas. Para compararlas con un servicio propio hay que conocer su calidad y su coste por consulta.
+- Menús, mapas o reservas solo después de tener resultados de seguridad, coste y calidad.
+- Las pruebas piloto van en el entorno AWS de producción para no tener que gestionar una migración de datos.
 
 ---
 
