@@ -1,0 +1,12 @@
+criterio,valor,justificacion
+umbral_ruido_val_acc,0.0008221560261890929,desviación típica muestral (ddof=1) de val_acc en el óptimo de la base con 3 semillas
+separacion_base,brecha > umbral durante 3 épocas seguidas,criterio declarado antes de mirar las curvas
+supera_ruido,|delta_vs_base| > umbral_ruido_val_acc,comparación con valores sin redondear
+subajuste_capacidad,primera anchura cuyo siguiente doblez gana <= 0.000822 en val_acc,declarado antes de calcular la curva
+varianza_capacidad,brecha > mínimo de brechas + 2 * std_base_gap,std_base_gap calculada en la línea base
+anchura_elegida,512,"primera anchura sin subajuste, dentro de una unidad de ruido del máximo y con brecha no elevada"
+finalistas,columnas de validación exclusivamente,nunca se leen columnas de test para elegir
+kfold_consistente,|diferencia de medias| > std de diferencias pareadas y >=3 victorias,regla escrita antes de ejecutar
+kfold_indistinguible,|diferencia de medias| < std de diferencias pareadas,se desempata por parámetros y tiempo
+kfold_dependiente,std de diferencias > umbral y >=2 victorias por configuración,regla escrita antes de ejecutar
+conclusion_kfold,depende de la partición,ganadora: V2_dropout_0.2

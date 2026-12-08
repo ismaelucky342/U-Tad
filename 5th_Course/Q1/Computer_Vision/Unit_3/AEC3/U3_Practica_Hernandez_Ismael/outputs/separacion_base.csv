@@ -1,0 +1,4 @@
+semilla,epoca_optima,epoca_separacion,umbral,criterio
+101,12,7,0.0008221560261890929,primera época con brecha > umbral durante 3 épocas seguidas
+202,10,6,0.0008221560261890929,primera época con brecha > umbral durante 3 épocas seguidas
+303,13,3,0.0008221560261890929,primera época con brecha > umbral durante 3 épocas seguidas

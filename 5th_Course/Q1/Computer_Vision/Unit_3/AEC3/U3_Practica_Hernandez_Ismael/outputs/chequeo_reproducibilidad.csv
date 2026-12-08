@@ -1,0 +1,3 @@
+prueba,condicion_esperada,semilla_a,semilla_b,epocas,cumple,val_loss_a,val_loss_b,val_acc_a,val_acc_b
+misma_configuracion_misma_semilla,métricas idénticas,7001,7001,2,True,0.38780781626701355,0.38780781626701355,0.8603333234786987,0.8603333234786987
+misma_configuracion_semilla_distinta,métricas distintas,7001,7002,2,True,0.38780781626701355,0.3755335211753845,0.8603333234786987,0.8654999732971191

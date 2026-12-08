@@ -1,0 +1,2 @@
+configuracion_a,configuracion_b,media_a,std_a,media_b,std_b,diferencia_medias,std_diferencias_pareadas,victorias_a,victorias_b,empates,umbral_ejercicio2,tipo_conclusion,ganadora,n_params_a,n_params_b,tiempo_epoca_a,tiempo_epoca_b
+V2_dropout_0.2,V9_ancha_512,0.8682499885559082,0.003402920266965611,0.8665000200271606,0.008643204519178752,0.0017499685287475585,0.0079407452601557,3,2,0,0.0008221560261890929,depende de la partición,V2_dropout_0.2,101770,407050,0.24458420227997218,0.3953743471400594

@@ -1,0 +1,3 @@
+finalista,val_acc_media,val_loss_min_media,n_params,motivo
+V2_dropout_0.2,0.8982777794202169,0.28940895199775696,101770,base y variantes con delta positivo que supera el umbral; orden por val_acc y desempate por val_loss_min
+V9_ancha_512,0.8957777818044027,0.29781245191891986,407050,base y variantes con delta positivo que supera el umbral; orden por val_acc y desempate por val_loss_min

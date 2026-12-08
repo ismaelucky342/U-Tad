@@ -1,0 +1,35 @@
+Visión por Computador · Unidad 3 · Práctica 3
+Autor: Ismael Hernández
+Fecha de generación: 2026-11-17 14:25:15
+
+Python: 3.13.15 (3.13.15)
+TensorFlow: 2.21.0
+Keras: 3.15.1
+NumPy: 2.5.5
+pandas: 3.1.1
+matplotlib: 3.11.2
+Plataforma: Linux-6.18.60-1-lts-x86_64-with-glibc2.44
+Procesador: AMD Ryzen 5 2600X Six-Core Processor
+Núcleos lógicos: 12
+Dispositivos TensorFlow: /physical_device:CPU:0
+
+Semillas de la línea base y la ablación: (101, 202, 303)
+Semillas de capacidad: (101, 202)
+Semillas de validación cruzada: (401, 402, 403, 404, 405)
+Semilla de la partición: 20260101
+Semilla del subconjunto y de StratifiedKFold: 20260202
+ddof de las desviaciones: 1
+Épocas: 30
+
+Formas: train=(54000, 784), val=(6000, 784), test=(10000, 784)
+Hash de la partición de validación: 3521366a32b17a19d47cf97acc0c909e6049d2b92297a8d3b9466e6731fdfecd
+
+Tiempos de la ejecución (segundos):
+  chequeo_reproducibilidad: 11.54
+  linea_base: 96.42
+  ablacion: 1139.09
+  capacidad: 629.92
+  kfold: 108.60
+  figuras: 3.93
+  total_s: 1990.10
+  informe: 1.27
