@@ -1,0 +1,6 @@
+par,fraccion_ida,fraccion_vuelta,cociente,tipo
+camisa → camiseta,0.427,0.001,0.00234192037470726,asimetrica
+jersey → abrigo,0.164,0.043,0.26219512195121947,asimetrica
+jersey → camiseta,0.141,0.001,0.007092198581560284,asimetrica
+camisa → abrigo,0.126,0.015,0.11904761904761904,asimetrica
+abrigo → vestido,0.079,0.005,0.06329113924050633,asimetrica

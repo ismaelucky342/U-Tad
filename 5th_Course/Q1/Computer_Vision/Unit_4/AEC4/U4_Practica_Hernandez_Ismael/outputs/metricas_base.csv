@@ -1,0 +1,14 @@
+metrica,valor,desv_tipica,detalle
+accuracy,0.85355,0.006649999999999989,media de las dos semillas
+f1_macro,0.8395211798660329,0.009717259450529536,media de las dos semillas
+f1_ponderado,0.8395211798660328,0.009717259450529703,media de las dos semillas
+f1_clase_0_camiseta,0.7620807864584038,0.015240495382187802,media de las dos semillas
+f1_clase_1_pantalón,0.9824085639401358,0.0016868634952519335,media de las dos semillas
+f1_clase_2_jersey,0.735442803962657,0.008588289874100374,media de las dos semillas
+f1_clase_3_vestido,0.8743619402985074,0.018361940298507462,media de las dos semillas
+f1_clase_4_abrigo,0.7394388618047956,0.03371803800616857,media de las dos semillas
+f1_clase_5_sandalia,0.9821717114665856,0.001876144964122417,media de las dos semillas
+f1_clase_6_camisa,0.4112432744439176,0.05370137500257682,media de las dos semillas
+f1_clase_7_zapatilla,0.9663333157632494,0.0028515748928141793,media de las dos semillas
+f1_clase_8_bolso,0.9717373372570002,0.005445202425539475,media de las dos semillas
+f1_clase_9_botín,0.9699932032650762,0.00336024067660301,media de las dos semillas

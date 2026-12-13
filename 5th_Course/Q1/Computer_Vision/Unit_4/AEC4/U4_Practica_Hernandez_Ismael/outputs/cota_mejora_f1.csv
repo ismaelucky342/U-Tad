@@ -1,0 +1,2 @@
+clase_real,clase_predicha,n_casos,f1_macro_antes,f1_macro_despues,ganancia
+camisa,camiseta,427,0.8492384393165624,0.9006228761605556,0.051384436843993186

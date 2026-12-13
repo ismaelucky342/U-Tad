@@ -1,0 +1,11 @@
+clase_real,clase_predicha,fraccion,n_casos
+camisa,camiseta,0.427,427
+jersey,abrigo,0.164,164
+jersey,camiseta,0.141,141
+camisa,abrigo,0.126,126
+abrigo,vestido,0.079,79
+camisa,jersey,0.062,62
+camisa,vestido,0.05,50
+abrigo,jersey,0.043,43
+jersey,vestido,0.031,31
+abrigo,camiseta,0.031,31

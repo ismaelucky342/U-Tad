@@ -1,0 +1,2 @@
+fraccion_minoritarias,clases_minoritarias,semilla_datos,semillas_entrenamiento,epocas_max,paciencia,lote,arquitectura,mejor_intervencion,corrida_mejor,base_representativa,umbral_max_f1,aumento
+0.04,"6, 2, 4",20260201,"20260101, 20260102",30,5,256,Conv24-BN-ReLU-Pool / Conv48-BN-ReLU-Pool / Dense96-BN-ReLU-Dropout0.3 / Dense10,I1_pesos,I1_pesos_20260101,base_20260102,0.79,"flip_horizontal, rotacion=0.03, traslacion=0.08, zoom=0.08, fill=constant"

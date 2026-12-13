@@ -87,7 +87,28 @@ ETIQUETAS_CATEGORIA = {
 
 # Se rellena tras revisar visualmente la galería de errores. La clave es el índice
 # de test (0-9999), no la posición en la galería.
-CATEGORIAS_ASIGNADAS: dict[int, str] = {}
+CATEGORIAS_ASIGNADAS: dict[int, str] = {
+    977: "detalle_perdido",
+    3262: "confusion_silueta",
+    1559: "detalle_perdido",
+    3084: "ambiguedad_real",
+    7915: "confusion_silueta",
+    5474: "confusion_silueta",
+    2580: "detalle_perdido",
+    4817: "confusion_silueta",
+    7829: "ambiguedad_real",
+    1058: "confusion_silueta",
+    9133: "detalle_perdido",
+    1712: "detalle_perdido",
+    4280: "detalle_perdido",
+    3625: "detalle_perdido",
+    7182: "detalle_perdido",
+    2856: "detalle_perdido",
+    4159: "confusion_silueta",
+    1743: "confusion_silueta",
+    8069: "detalle_perdido",
+    7195: "detalle_perdido",
+}
 
 plt.rcParams.update(
     {
@@ -658,6 +679,7 @@ def curva_pr(y_true: np.ndarray, probs: np.ndarray, clase: int = 6) -> tuple[pd.
                 "fp": fp,
                 "fn": fn,
                 "n_predichos": tp + fp,
+                "alcanzado": np.nan,
             },
             {
                 "punto": "max_f1",
@@ -669,6 +691,7 @@ def curva_pr(y_true: np.ndarray, probs: np.ndarray, clase: int = 6) -> tuple[pd.
                 "fp": int(curva.loc[idx_opt, "fp"]),
                 "fn": int(curva.loc[idx_opt, "fn"]),
                 "n_predichos": int(curva.loc[idx_opt, "n_predichos"]),
+                "alcanzado": True,
             },
             {
                 "punto": "recall_0.90",
@@ -680,6 +703,7 @@ def curva_pr(y_true: np.ndarray, probs: np.ndarray, clase: int = 6) -> tuple[pd.
                 "fp": int(fila_recall["fp"]),
                 "fn": int(fila_recall["fn"]),
                 "n_predichos": int(fila_recall["n_predichos"]),
+                "alcanzado": bool(len(cumple_recall)),
             },
             {
                 "punto": "precision_0.90",
@@ -691,10 +715,95 @@ def curva_pr(y_true: np.ndarray, probs: np.ndarray, clase: int = 6) -> tuple[pd.
                 "fp": int(fila_precision["fp"]),
                 "fn": int(fila_precision["fn"]),
                 "n_predichos": int(fila_precision["n_predichos"]),
+                "alcanzado": bool(len(cumple_precision)),
             },
         ]
     )
     return curva, puntos
+
+
+def _punto_umbral(y_true: np.ndarray, probs: np.ndarray, clase: int, umbral: float) -> dict:
+    """Métricas binarias de `clase` frente al resto para un umbral concreto."""
+    es_clase = y_true == clase
+    p = probs[:, clase]
+    pred = p >= umbral
+    tp = int(np.sum(pred & es_clase))
+    fp = int(np.sum(pred & ~es_clase))
+    fn = int(np.sum(~pred & es_clase))
+    prec = tp / (tp + fp) if (tp + fp) else 0.0
+    rec = tp / (tp + fn) if (tp + fn) else 0.0
+    f1 = 2 * prec * rec / (prec + rec) if (prec + rec) else 0.0
+    return {
+        "precision": prec,
+        "recall": rec,
+        "f1": f1,
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "n_predichos": tp + fp,
+    }
+
+
+def _punto_argmax(y_true: np.ndarray, probs: np.ndarray, clase: int) -> dict:
+    """Métricas binarias de `clase` usando la predicción multiclase habitual."""
+    pred = probs.argmax(axis=1)
+    es_clase = y_true == clase
+    tp = int(np.sum((pred == clase) & es_clase))
+    fp = int(np.sum((pred == clase) & ~es_clase))
+    fn = int(np.sum((pred != clase) & es_clase))
+    prec = tp / (tp + fp) if (tp + fp) else 0.0
+    rec = tp / (tp + fn) if (tp + fn) else 0.0
+    f1 = 2 * prec * rec / (prec + rec) if (prec + rec) else 0.0
+    return {
+        "precision": prec,
+        "recall": rec,
+        "f1": f1,
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "n_predichos": tp + fp,
+    }
+
+
+def evaluar_umbrales(
+    y_val: np.ndarray,
+    probs_val: np.ndarray,
+    y_test: np.ndarray,
+    probs_test: np.ndarray,
+    clase: int = 6,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Elige umbrales en validación y los evalúa una sola vez en test.
+
+    Devuelve la curva de validación, la de test, los puntos elegidos en
+    validación y la tabla que compara selección y evaluación. El test no
+    participa en la elección del umbral.
+    """
+    curva_val, puntos_val = curva_pr(y_val, probs_val, clase=clase)
+    curva_test, _ = curva_pr(y_test, probs_test, clase=clase)
+
+    filas = []
+    for _, punto in puntos_val.iterrows():
+        if punto["punto"] == "argmax_multiclase":
+            medido = _punto_argmax(y_test, probs_test, clase)
+        else:
+            medido = _punto_umbral(y_test, probs_test, clase, float(punto["umbral"]))
+        filas.append(
+            {
+                "punto": punto["punto"],
+                "umbral": punto["umbral"],
+                "alcanzado": punto["alcanzado"],
+                "precision_val": punto["precision"],
+                "recall_val": punto["recall"],
+                "f1_val": punto["f1"],
+                "precision_test": medido["precision"],
+                "recall_test": medido["recall"],
+                "f1_test": medido["f1"],
+                "tp_test": medido["tp"],
+                "fp_test": medido["fp"],
+                "fn_test": medido["fn"],
+            }
+        )
+    return curva_val, curva_test, puntos_val, pd.DataFrame(filas)
 
 
 # ---------------------------------------------------------------------------
@@ -729,7 +838,7 @@ def figura_desbalanceo() -> None:
     ax.set_xticks(x)
     ax.set_xticklabels(NOMBRES, rotation=35, ha="right")
     ax.set_ylabel("Número de imágenes")
-    ax.set_title("Entrenamiento por clase antes y después del submuestreo al 8 %")
+    ax.set_title(f"Entrenamiento por clase antes y después del submuestreo al {FRACCION:.0%}")
     ax.legend(frameon=False)
     for c in MINORITARIAS:
         ax.annotate(
@@ -790,6 +899,36 @@ def figura_matriz(norm: np.ndarray, titulo: str, nombre: str) -> None:
             )
     cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03)
     cbar.set_label("Fracción de la clase real")
+    fig.tight_layout()
+    _guardar(fig, nombre)
+
+
+def figura_matriz_absoluta(cm: np.ndarray, titulo: str, nombre: str) -> None:
+    """Matriz de confusión en conteos absolutos, anotada celda a celda."""
+    fig, ax = plt.subplots(figsize=(7.4, 6.4))
+    im = ax.imshow(cm, cmap="Blues")
+    ax.set_xticks(np.arange(10))
+    ax.set_yticks(np.arange(10))
+    ax.set_xticklabels(NOMBRES, rotation=45, ha="right")
+    ax.set_yticklabels(NOMBRES)
+    ax.set_xlabel("Clase predicha")
+    ax.set_ylabel("Clase real")
+    ax.set_title(titulo)
+    for i in range(10):
+        for j in range(10):
+            valor = int(cm[i, j])
+            if valor:
+                ax.text(
+                    j,
+                    i,
+                    str(valor),
+                    ha="center",
+                    va="center",
+                    fontsize=6.5,
+                    color="white" if valor > cm.max() * 0.55 else "#1a1a1a",
+                )
+    cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03)
+    cbar.set_label("Número de imágenes")
     fig.tight_layout()
     _guardar(fig, nombre)
 
@@ -954,9 +1093,18 @@ def figura_categorias(conteo: pd.DataFrame) -> None:
     _guardar(fig, "e4_categorias.png")
 
 
-def figura_curva_pr(curva: pd.DataFrame, puntos: pd.DataFrame) -> None:
+def figura_curva_pr(curva: pd.DataFrame, puntos: pd.DataFrame, curva_test: pd.DataFrame | None = None) -> None:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.0, 3.7))
-    ax1.plot(curva["recall"], curva["precision"], color="#4c566a", lw=1.4)
+    ax1.plot(curva["recall"], curva["precision"], color="#4c566a", lw=1.4, label="validación")
+    if curva_test is not None:
+        ax1.plot(
+            curva_test["recall"],
+            curva_test["precision"],
+            color="#bf616a",
+            lw=1.0,
+            ls="--",
+            label="test",
+        )
     estilos = {
         "argmax_multiclase": ("#4c566a", "s", "argmax multiclase"),
         "max_f1": ("#bf616a", "o", "máximo F1"),
@@ -980,10 +1128,13 @@ def figura_curva_pr(curva: pd.DataFrame, puntos: pd.DataFrame) -> None:
     ax1.set_title("Curva precisión–recall (camisa frente al resto)")
     ax1.legend(frameon=False, fontsize=6.5, loc="lower left")
 
-    ax2.plot(curva["umbral"], curva["f1"], color="#bf616a", lw=1.4)
+    ax2.plot(curva["umbral"], curva["f1"], color="#bf616a", lw=1.4, label="validación")
+    if curva_test is not None:
+        ax2.plot(curva_test["umbral"], curva_test["f1"], color="#5e81ac", lw=1.0, ls="--", label="test")
     opt = puntos[puntos["punto"] == "max_f1"].iloc[0]
     ax2.axvline(opt["umbral"], color="#4c566a", ls=":", lw=1)
     ax2.scatter([opt["umbral"]], [opt["f1"]], color="#bf616a", s=35, zorder=3)
+    ax2.legend(frameon=False, fontsize=7)
     ax2.set_xlabel("Umbral de decisión")
     ax2.set_ylabel("F1 de camisa")
     ax2.set_title("F1 frente al umbral")
@@ -1185,10 +1336,14 @@ def analizar(resultados: list[dict], datos: dict) -> dict:
 
     mejor["df_errores"] = errores
 
-    # Curva PR de camisa.
-    curva, puntos = curva_pr(datos["y_test"], probs, clase=6)
+    # Curva PR de camisa: el umbral se elige en validación y se evalúa en test.
+    curva, curva_test, puntos, umbrales = evaluar_umbrales(
+        datos["y_val"], mejor["probs_val"], datos["y_test"], probs, clase=6
+    )
     curva.to_csv(OUTPUTS / "curva_pr.csv", index=False)
-    puntos.to_csv(OUTPUTS / "umbral_decision.csv", index=False)
+    curva_test.to_csv(OUTPUTS / "curva_pr_test.csv", index=False)
+    puntos.to_csv(OUTPUTS / "puntos_umbral_validacion.csv", index=False)
+    umbrales.to_csv(OUTPUTS / "umbral_decision.csv", index=False)
 
     # Registro de parámetros.
     registro = {
@@ -1212,6 +1367,7 @@ def analizar(resultados: list[dict], datos: dict) -> dict:
     figura_desbalanceo()
     figura_f1_base(metricas_base)
     figura_matriz(norm_base, "Matriz de confusión normalizada de la base", "e2_matriz_confusion_base.png")
+    figura_matriz_absoluta(cm_base, "Matriz de confusión absoluta de la base", "e2_matriz_confusion_absoluta.png")
     figura_ranking(ranking)
     figura_ejemplos_confusion(ranking, datos, base["probs_test"])
     figura_intervenciones(resumen, por_semilla)
@@ -1222,7 +1378,7 @@ def analizar(resultados: list[dict], datos: dict) -> dict:
         print("Aviso: hay errores sin categoría asignada; la figura de categorías queda pendiente.")
     else:
         figura_categorias(conteo)
-    figura_curva_pr(curva, puntos)
+    figura_curva_pr(curva, puntos, curva_test)
     figura_umbral_clases(curva, puntos)
 
     return {
@@ -1241,7 +1397,9 @@ def analizar(resultados: list[dict], datos: dict) -> dict:
         "errores": errores,
         "conteo": conteo,
         "curva": curva,
+        "curva_test": curva_test,
         "puntos": puntos,
+        "umbrales": umbrales,
     }
 
 
