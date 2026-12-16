@@ -1,3 +1,18 @@
+"""====================================================================================================#
+#                                                                                                    #
+#                                                        ██╗   ██╗   ████████╗ █████╗ ██████╗        #
+#      VICO - AEC3                                       ██║   ██║   ╚══██╔══╝██╔══██╗██╔══██╗       #
+#                                                        ██║   ██║█████╗██║   ███████║██║  ██║       #
+#      created:        09/12/2026  -  01:04:30           ██║   ██║╚════╝██║   ██╔══██║██║  ██║       #
+#      last change:    13/12/2026  -  10:11:23           ╚██████╔╝      ██║   ██║  ██║██████╔╝       #
+#                                                         ╚═════╝       ╚═╝   ╚═╝  ╚═╝╚═════╝        #
+#                                                                                                    #
+#      Ismael Hernandez Clemente                         ismael.hernandez@live.u-tad.com             #
+#                                                                                                    #
+#      Github:                                           https://github.com/ismaelucky342            #
+#                                                                                                    #
+#===================================================================================================="""
+
 """Práctica U4: clasificación con clases desbalanceadas sobre Fashion-MNIST.
 
 El módulo contiene todo lo necesario para preparar los datos, entrenar las cuatro
