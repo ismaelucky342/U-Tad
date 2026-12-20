@@ -8,6 +8,12 @@ Here is an overview of the course folders and their contents:
 2. [**Unit 2: Functional Programming**](Unit_2/)
 3. [**Unit 3: Reactive Programming**](Unit_3/)
 
+Exercises per unit (42-style `exNN` folders with statements and solutions):
+
+- [Unit 1 exercises](Unit_1/Ejercicios/README.md)
+- [Unit 2 exercises](Unit_2/Ejercicios/README.md)
+- [Unit 3 exercises](Unit_3/Ejercicios/README.md)
+
 ## **Course Description**
 
 **Course Title**: Programming Paradigms

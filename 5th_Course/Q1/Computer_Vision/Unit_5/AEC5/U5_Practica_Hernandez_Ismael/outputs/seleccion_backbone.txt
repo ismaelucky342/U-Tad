@@ -1,0 +1,2 @@
+Selección por validación: mayor val_acc, desempate menor val_loss_min y menor tiempo por época.
+Elegido: MobileNetV2

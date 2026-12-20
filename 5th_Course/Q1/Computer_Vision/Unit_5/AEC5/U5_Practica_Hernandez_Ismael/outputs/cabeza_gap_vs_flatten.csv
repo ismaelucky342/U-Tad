@@ -1,0 +1,5 @@
+backbone,resolucion,cabeza,forma_caracteristica,params_entrenables
+ResNet50,96,gap_dense10,3x3x2048,20490
+ResNet50,96,flatten_dense10,3x3x2048,184330
+MobileNetV2,96,gap_dense10,3x3x1280,12810
+MobileNetV2,96,flatten_dense10,3x3x1280,115210

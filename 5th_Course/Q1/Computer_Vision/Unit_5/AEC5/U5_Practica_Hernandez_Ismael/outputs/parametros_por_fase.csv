@@ -1,0 +1,9 @@
+backbone,fase,profundidad,bn_modo,entrenables,congelados,porcentaje_entrenable
+ResNet50,fase1,base_congelada,inferencia,20490,23587712,0.0868
+MobileNetV2,fase1,base_congelada,inferencia,12810,2257984,0.5641
+MobileNetV2,fase2,ultimo_bloque,inferencia,891850,1378944,39.2748
+MobileNetV2,fase2,ultimo_bloque,entrenamiento,898890,1371904,39.5848
+MobileNetV2,fase2,dos_ultimos_bloques,inferencia,1207690,1063104,53.1836
+MobileNetV2,fase2,dos_ultimos_bloques,entrenamiento,1218890,1051904,53.6768
+MobileNetV2,fase2,toda_la_base,inferencia,2202570,68224,96.9956
+MobileNetV2,fase2,toda_la_base,entrenamiento,2236682,34112,98.4978

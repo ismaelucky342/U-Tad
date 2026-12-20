@@ -1,0 +1,25 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797549170.067427   39376 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+== mobilenetv2 ultimo_bloque
+  epoch 1 dt 7.52
+  epoch 2 dt 1.17
+  epoch 3 dt 1.08
+ total 9.77
+== mobilenetv2 toda_la_base
+W0000 00:00:1797549204.091738   39376 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797549193292369582 in buffer 'PrefetchDataset/_14' sat unconsumed for 10.7922 seconds!
+  epoch 1 dt 14.5
+  epoch 2 dt 2.29
+  epoch 3 dt 2.69
+ total 19.49
+== resnet50 ultimo_bloque
+  epoch 1 dt 12.51
+  epoch 2 dt 4.57
+  epoch 3 dt 5.75
+ total 22.85
+== resnet50 toda_la_base
+W0000 00:00:1797549262.934077   39376 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797549243923560165 in buffer 'PrefetchDataset/_14' sat unconsumed for 19.0071 seconds!
+  epoch 1 dt 26.77
+  epoch 2 dt 14.16
+  epoch 3 dt 14.04
+ total 54.98

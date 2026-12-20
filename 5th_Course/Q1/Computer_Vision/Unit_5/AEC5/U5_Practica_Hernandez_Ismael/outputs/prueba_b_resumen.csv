@@ -1,0 +1,2 @@
+backbone,n_imagenes,lote,learning_rate,epocas_ejecutadas,primera_epoca_ge_0995,exactitud_final,exactitud_maxima,regularizacion,aumento_datos
+MobileNetV2,200,32,0.001,5,5,1.0,1.0,ninguna,ninguno

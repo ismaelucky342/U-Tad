@@ -1,0 +1,21 @@
+Fecha de ejecución: 2026-12-18 00:16:39
+Python: 3.14.10
+TensorFlow: 2.22.0
+Keras: 3.16.0
+NumPy: 2.5.4
+pandas: 2.3.3
+scikit-learn: 1.9.1
+matplotlib: 3.11.2
+seaborn: 0.13.2
+CPU: 
+Núcleos lógicos: 8
+GPU: ninguna (TensorFlow CPU)
+Semilla: 20260101
+Resolución: 96x96
+Subconjunto: train=2000, val=1000, test=10000
+Lote: 64
+Épocas máximas fase 1: 30 (paciencia 5)
+Épocas máximas fase 2: 3 (paciencia 2)
+Tasas fase 2: [0.001, 0.0001, 1e-05]
+Profundidades: ['ultimo_bloque', 'dos_ultimos_bloques', 'toda_la_base']
+modo: completo

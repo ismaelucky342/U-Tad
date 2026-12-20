@@ -1,0 +1,42 @@
+== Cargando datos ==
+train (2000, 32, 32, 3) [200, 200, 200, 200, 200, 200, 200, 200, 200, 200]
+val (1000, 32, 32, 3) [100, 100, 100, 100, 100, 100, 100, 100, 100, 100]
+test (10000, 32, 32, 3) [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]
+Diferencia max preprocesado tf/np: {'resnet50': 0.0, 'mobilenetv2': 0.0}
+== Ejercicio 0: Prueba A ==
+ResNet50 Prueba A guardada
+MobileNetV2 Prueba A guardada
+== Ejercicio 0: Prueba B ==
+== Ejercicio 1: fase 1 ==
+fase1 resnet50 {'backbone': 'resnet50', 'resolucion': 96, 'params_entrenables': 20490, 'epoca_optima': 4, 'val_loss_min': 0.6862316727638245, 'val_acc': 0.805, 'test_acc': 0.771, 'val_f1_macro': 0.8038937599063816, 'test_f1_macro': 0.7700508618171454, 'seg_por_epoca': 50.999473068449234, 'tiempo_extraccion_train_s': 50.41737341880798, 'tiempo_extraccion_val_s': 19.852701663970947, 'tiempo_extraccion_test_s': 204.36114954948425, 'tiempo_cabeza_s': 5.23889684677124, 'seg_por_epoca_cabeza_s': 0.5820996496412489, 'epocas_entrenadas': 9, 'lote': 64, 'semilla': 20260101, 'head_weight_files': ''}
+fase1 mobilenetv2 {'backbone': 'mobilenetv2', 'resolucion': 96, 'params_entrenables': 12810, 'epoca_optima': 21, 'val_loss_min': 0.5712622404098511, 'val_acc': 0.81, 'test_acc': 0.8088, 'val_f1_macro': 0.8102284744271664, 'test_f1_macro': 0.8091929105984047, 'seg_por_epoca': 24.40834574516003, 'tiempo_extraccion_train_s': 24.13381266593933, 'tiempo_extraccion_val_s': 6.659371376037598, 'tiempo_extraccion_test_s': 83.88990259170532, 'tiempo_cabeza_s': 7.137860059738159, 'seg_por_epoca_cabeza_s': 0.2745330792206984, 'epocas_entrenadas': 26, 'lote': 64, 'semilla': 20260101, 'head_weight_files': ''}
+Backbone elegido: mobilenetv2
+== Ejercicio 0: Prueba C ==
+[fase1-resnet50] entrenables=20,490 congelados=23,587,712 (0.1 % entrenable)
+[fase1-mobilenetv2] entrenables=12,810 congelados=2,257,984 (0.6 % entrenable)
+[fase2-mobilenetv2-ultimo_bloque-inferencia] entrenables=891,850 congelados=1,378,944 (39.3 % entrenable)
+[fase2-mobilenetv2-ultimo_bloque-entrenamiento] entrenables=898,890 congelados=1,371,904 (39.6 % entrenable)
+[fase2-mobilenetv2-dos_ultimos_bloques-inferencia] entrenables=1,207,690 congelados=1,063,104 (53.2 % entrenable)
+[fase2-mobilenetv2-dos_ultimos_bloques-entrenamiento] entrenables=1,218,890 congelados=1,051,904 (53.7 % entrenable)
+[fase2-mobilenetv2-toda_la_base-inferencia] entrenables=2,202,570 congelados=68,224 (97.0 % entrenable)
+[fase2-mobilenetv2-toda_la_base-entrenamiento] entrenables=2,236,682 congelados=34,112 (98.5 % entrenable)
+== Ejercicio 2: fase 2 ==
+fase2 1/10: ultimo_bloque lr=0.001 bn=inferencia
+  -> {'val_acc': 0.775, 'val_loss_min': 0.7025215029716492, 'test_acc': 0.7905, 'epoca_optima': 3, 'tiempo_entrenamiento_s': 58.867154598236084}
+fase2 2/10: ultimo_bloque lr=0.0001 bn=inferencia
+  -> {'val_acc': 0.832, 'val_loss_min': 0.6642349362373352, 'test_acc': 0.8134, 'epoca_optima': 2, 'tiempo_entrenamiento_s': 53.626593351364136}
+fase2 3/10: ultimo_bloque lr=1e-05 bn=inferencia
+  -> {'val_acc': 0.812, 'val_loss_min': 0.5854713916778564, 'test_acc': 0.8135, 'epoca_optima': 1, 'tiempo_entrenamiento_s': 62.91937470436096}
+fase2 4/10: dos_ultimos_bloques lr=0.001 bn=inferencia
+  -> {'val_acc': 0.1, 'val_loss_min': 2.3281118869781494, 'test_acc': 0.1, 'epoca_optima': 2, 'tiempo_entrenamiento_s': 60.79934597015381}
+fase2 5/10: dos_ultimos_bloques lr=0.0001 bn=inferencia
+  -> {'val_acc': 0.809, 'val_loss_min': 0.6517696976661682, 'test_acc': 0.8066, 'epoca_optima': 2, 'tiempo_entrenamiento_s': 49.218576431274414}
+fase2 6/10: dos_ultimos_bloques lr=1e-05 bn=inferencia
+  -> {'val_acc': 0.806, 'val_loss_min': 0.6070776581764221, 'test_acc': 0.8141, 'epoca_optima': 1, 'tiempo_entrenamiento_s': 49.934653520584106}
+fase2 7/10: toda_la_base lr=0.001 bn=inferencia
+  -> {'val_acc': 0.1, 'val_loss_min': 2.3152196407318115, 'test_acc': 0.1, 'epoca_optima': 2, 'tiempo_entrenamiento_s': 101.82441306114197}
+fase2 8/10: toda_la_base lr=0.0001 bn=inferencia
+  -> {'val_acc': 0.85, 'val_loss_min': 0.5561738610267639, 'test_acc': 0.8386, 'epoca_optima': 2, 'tiempo_entrenamiento_s': 108.20079255104065}
+fase2 9/10: toda_la_base lr=1e-05 bn=inferencia
+  -> {'val_acc': 0.83, 'val_loss_min': 0.5767315626144409, 'test_acc': 0.8222, 'epoca_optima': 1, 'tiempo_entrenamiento_s': 126.81362819671631}
+mejor combinación 9: toda_la_base lr=0.0001
